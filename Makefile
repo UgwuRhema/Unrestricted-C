@@ -1,5 +1,5 @@
 CC ?= cc
-CFLAGS += -Wall -Wextra -02 -g -march=native
+CFLAGS += -Wall -Wextra -O2 -g -march=native
 LFLAGS += -lfl
 
 FX ?= $(shell command -v lex || command -v flex)
