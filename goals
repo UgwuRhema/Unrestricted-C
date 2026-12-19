@@ -1,0 +1,12 @@
+Okay this is UC, UROSes native System Language
+
+The goals for the implementation are:
+fixed-width integers, 
+pointers, 
+structs/unions, 
+function pointers, 
+casts, 
+volatile, 
+inline asm, 
+manual memory (no GC), 
+and extern linkage.
