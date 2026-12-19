@@ -37,7 +37,7 @@ IDENT       [A-Za-z_][A-Za-z0-9_]*
 	errno = 0;
 	yylval.int_val = strtol(yytext, &end, 16);
 	if (end == yytext) {
-		fprintf(stderr, "ucc: scanner: line %d: no number for %s\n", yylineno, yytext); 
+		fprintf(stderr, "ucc: \033[31;1;4mscanner\033[0m: line %d: no number for %s\n", yylineno, yytext); 
 		abort();
 	} else if (errno == EINVAL) {
 		fprintf(stderr, "ucc: scanner: line %d: unsupportted base for %s\n",
