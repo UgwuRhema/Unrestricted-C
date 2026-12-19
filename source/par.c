@@ -1358,8 +1358,20 @@ yyerror(const char *s)
 	return;
 }
 
+/*let me make the program accept a file from command line*/
+extern FILE *yyin; /*yacc's file pointer*/
 int
-main(void)
+main(int argc, char *argv[])
 {
-    return yyparse() != 0;
+	if (argc > 1)
+	{
+		char *fn = argv[1];
+		FILE *fd = fopen(fn, "r");
+		if (!fd) return 139;
+		yyin = fd;
+		return yyparse() != 0;
+	}
+	fprintf(stderr, "ucc: \033[31;1;4mfatal\033[0m: needs input file\n");
+	fprintf(stderr, "usage: ucc <filename>\n");
+	return 144;
 }
