@@ -77,6 +77,7 @@ IDENT       [A-Za-z_][A-Za-z0-9_]*
 	memcpy(copy, yytext, len);
 	copy[len] = '\0';
 	char *final_str = malloc(len);
+	if (!final_str) abort();
 	char *res = strtok(copy, "\"");
 	while (res) {
 		strcat(final_str, res);
@@ -84,7 +85,12 @@ IDENT       [A-Za-z_][A-Za-z0-9_]*
 	}
 	final_str[len - 1] = '\0';
 	yylval.str_val = strdup(final_str);
-	if (!yylval.str_val) abort();
+	if (!yylval.str_val) {
+		fprintf(stderr, "ucc: scanner: line %d: could not duplicate string %s\n",
+		yylineno, final_str);
+		free(final_str);
+		abort();
+	}
 	free(final_str); /*no longer needed*/
 	return STRING_LIT;
 }

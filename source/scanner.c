@@ -888,6 +888,7 @@ YY_RULE_SETUP
 	memcpy(copy, yytext, len);
 	copy[len] = '\0';
 	char *final_str = malloc(len);
+	if (!final_str) abort();
 	char *res = strtok(copy, "\"");
 	while (res) {
 		strcat(final_str, res);
@@ -895,29 +896,34 @@ YY_RULE_SETUP
 	}
 	final_str[len - 1] = '\0';
 	yylval.str_val = strdup(final_str);
-	if (!yylval.str_val) abort();
+	if (!yylval.str_val) {
+		fprintf(stderr, "ucc: scanner: line %d: could not duplicate string %s\n",
+		yylineno, final_str);
+		free(final_str);
+		abort();
+	}
 	free(final_str); /*no longer needed*/
 	return STRING_LIT;
 }
 	YY_BREAK
 case 9:
 YY_RULE_SETUP
-#line 92 "./source/scanner.l"
+#line 98 "./source/scanner.l"
 { return yytext[0]; }
 	YY_BREAK
 case 10:
 YY_RULE_SETUP
-#line 94 "./source/scanner.l"
+#line 100 "./source/scanner.l"
 {
 	fprintf(stderr, "ucc: scanner: line %d: unknown lexeme %s\n", yylineno, yytext);
 }
 	YY_BREAK
 case 11:
 YY_RULE_SETUP
-#line 98 "./source/scanner.l"
+#line 104 "./source/scanner.l"
 ECHO;
 	YY_BREAK
-#line 920 "./source/scanner.c"
+#line 926 "./source/scanner.c"
 case YY_STATE_EOF(INITIAL):
 	yyterminate();
 
@@ -1934,7 +1940,7 @@ void yyfree (void * ptr )
 
 #define YYTABLES_NAME "yytables"
 
-#line 98 "./source/scanner.l"
+#line 104 "./source/scanner.l"
 
 
 /*dont know code to add after rules*/
