@@ -1396,7 +1396,12 @@ main(int argc, char *argv[])
 	{
 		char *fn = argv[1];
 		FILE *fd = fopen(fn, "r");
-		if (!fd) return 139;
+		if (!fd) {
+			fprintf(stderr, "ucc: "
+			"\033[31;1;4mfatal\033[0m"
+			": couldn't open %s\n", fn);
+			return 139; 
+		}
 		yyin = fd;
 		return yyparse() != 0;
 	}

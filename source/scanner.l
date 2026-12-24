@@ -62,7 +62,7 @@ IDENT       [A-Za-z_][A-Za-z0-9_]*
 		abort();
 	} else if (errno == ERANGE) {
 		fprintf(stderr, "ucc: " 
-		"\033[31;1;4msscanner\033[0m"
+		"\033[31;1;4mscanner\033[0m"
 		": line %d: overflow caused by %s\n",
 				yylineno, yytext);
 		abort();
@@ -85,7 +85,7 @@ IDENT       [A-Za-z_][A-Za-z0-9_]*
 		abort();
 	} else if (errno == ERANGE) {
 		fprintf(stderr, "ucc: " 
-		"\033[31;1;4msscanner\033[0m"
+		"\033[31;1;4mscanner\033[0m"
 		": line %d: overflow caused by %s\n",
 				yylineno, yytext);
 		abort();
