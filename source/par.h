@@ -57,12 +57,13 @@ extern int yydebug;
     INT_LIT = 258,                 /* INT_LIT  */
     IDENT = 259,                   /* IDENT  */
     STRING_LIT = 260,              /* STRING_LIT  */
-    RETURN = 261,                  /* RETURN  */
-    STRUCT = 262,                  /* STRUCT  */
-    EXTERN = 263,                  /* EXTERN  */
-    CONST = 264,                   /* CONST  */
-    STATIC = 265,                  /* STATIC  */
-    UMINUS = 266                   /* UMINUS  */
+    PRIM_TYPE = 261,               /* PRIM_TYPE  */
+    RETURN = 262,                  /* RETURN  */
+    STRUCT = 263,                  /* STRUCT  */
+    EXTERN = 264,                  /* EXTERN  */
+    CONST = 265,                   /* CONST  */
+    STATIC = 266,                  /* STATIC  */
+    UMINUS = 267                   /* UMINUS  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
@@ -74,24 +75,26 @@ extern int yydebug;
 #define INT_LIT 258
 #define IDENT 259
 #define STRING_LIT 260
-#define RETURN 261
-#define STRUCT 262
-#define EXTERN 263
-#define CONST 264
-#define STATIC 265
-#define UMINUS 266
+#define PRIM_TYPE 261
+#define RETURN 262
+#define STRUCT 263
+#define EXTERN 264
+#define CONST 265
+#define STATIC 266
+#define UMINUS 267
 
 /* Value type.  */
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 27 "./source/par.y"
+#line 29 "./source/par.y"
 
-    long  int_val;   /* TODO: rename to your spelling (s64?) once types settle */
-    char *str_val;   /* TODO: state the ownership rule */
-    /* TODO: AST node pointers, e.g. struct ast_node *node; */
+    long  int_val;   
+    char *str_val;
+	int kind;
+	struct type_ref_t type;
 
-#line 95 "./source/par.h"
+#line 98 "./source/par.h"
 
 };
 typedef union YYSTYPE YYSTYPE;

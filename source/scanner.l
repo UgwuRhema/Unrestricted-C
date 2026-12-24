@@ -21,16 +21,16 @@ IDENT       [A-Za-z_][A-Za-z0-9_]*
 "//"[^\n]* {};
 "/*"([^*]|\*+[^*/])*\*+"/" {};
 
-/*primitive types*/
-"u64" { return PRIM_TYPE; }
-"s64" { return PRIM_TYPE; }
-"u32" { return PRIM_TYPE; }
-"s32" { return PRIM_TYPE; }
-"u16" { return PRIM_TYPE; }
-"s16" { return PRIM_TYPE; }
-"u8" { return PRIM_TYPE; }
-"s8" { return PRIM_TYPE; }
-"u0" { return PRIM_TYPE; }
+"u64" { yylval.kind = U64; return PRIM_TYPE; }
+"s64" { yylval.kind = S64; return PRIM_TYPE; }
+"u32" { yylval.kind = U32; return PRIM_TYPE; }
+"s32" { yylval.kind = S32; return PRIM_TYPE; }
+"u16" { yylval.kind = U16; return PRIM_TYPE; }
+"s16" { yylval.kind = S16; return PRIM_TYPE; }
+"u8" { yylval.kind = U8; return PRIM_TYPE; }
+"s8" { yylval.kind = S8; return PRIM_TYPE; }
+"u0" { yylval.kind = U0; return PRIM_TYPE; }
+"bit" { yylval.kind = B; return PRIM_TYPE; } /*individual bit*/
 
 {IDENT} {
 	/*handler keywords*/
