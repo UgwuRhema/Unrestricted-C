@@ -9,6 +9,9 @@
 
 %option noyywrap
 %option yylineno
+%option noinput
+%option nounput
+
 
 DIGIT       [0-9]
 HEX         [0-9a-fA-F]
@@ -52,11 +55,15 @@ IDENT       [A-Za-z_][A-Za-z0-9_]*
 		fprintf(stderr, "ucc: \033[31;1;4mscanner\033[0m: line %d: no number for %s\n", yylineno, yytext); 
 		abort();
 	} else if (errno == EINVAL) {
-		fprintf(stderr, "ucc: scanner: line %d: unsupportted base for %s\n",
+		fprintf(stderr, "ucc: "
+		"\033[31;1;4msscanner\033[0m"
+		": line %d: unsupportted base for %s\n",
 		yylineno, yytext);
 		abort();
 	} else if (errno == ERANGE) {
-		fprintf(stderr, "ucc: scanner: line %d: overflow caused by %s\n",
+		fprintf(stderr, "ucc: " 
+		"\033[31;1;4msscanner\033[0m"
+		": line %d: overflow caused by %s\n",
 				yylineno, yytext);
 		abort();
 	}
@@ -66,16 +73,20 @@ IDENT       [A-Za-z_][A-Za-z0-9_]*
 {DIGIT}+ {
 	char *end;
 	errno = 0;
-	yylval.int_val = strtol(yytext, &end, 10);
-	if (end == yytext) { 
-		fprintf(stderr, "ucc: scanner: line %d: no number for %s\n", yylineno, yytext); 
+	yylval.int_val = strtol(yytext, &end, 16);
+	if (end == yytext) {
+		fprintf(stderr, "ucc: \033[31;1;4mscanner\033[0m: line %d: no number for %s\n", yylineno, yytext); 
 		abort();
 	} else if (errno == EINVAL) {
-		fprintf(stderr, "ucc: scanner: line %d: unsupportted base for %s\n",
+		fprintf(stderr, "ucc: "
+		"\033[31;1;4msscanner\033[0m"
+		": line %d: unsupportted base for %s\n",
 		yylineno, yytext);
 		abort();
 	} else if (errno == ERANGE) {
-		fprintf(stderr, "ucc: scanner: line %d: overflow caused by %s\n",
+		fprintf(stderr, "ucc: " 
+		"\033[31;1;4msscanner\033[0m"
+		": line %d: overflow caused by %s\n",
 				yylineno, yytext);
 		abort();
 	}
@@ -89,13 +100,14 @@ IDENT       [A-Za-z_][A-Za-z0-9_]*
 	memcpy(copy, yytext, len);
 	copy[len] = '\0';
 	char *final_str = malloc(len);
+	memset(final_str, 0, len); /*good no?*/
 	if (!final_str) abort();
 	char *res = strtok(copy, "\"");
 	while (res) {
 		strcat(final_str, res);
 		res = strtok(NULL, "\"");
 	}
-	final_str[len - 1] = '\0';
+	final_str[strlen(final_str)] = '\0';
 	yylval.str_val = strdup(final_str);
 	if (!yylval.str_val) {
 		fprintf(stderr, "ucc: scanner: line %d: could not duplicate string %s\n",

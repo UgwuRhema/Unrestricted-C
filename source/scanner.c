@@ -528,7 +528,8 @@ char *yytext;
 #include "types.h"
 #include "par.h"
 #line 530 "./source/scanner.c"
-#line 531 "./source/scanner.c"
+#define YY_NO_INPUT 1
+#line 532 "./source/scanner.c"
 
 #define INITIAL 0
 
@@ -588,8 +589,6 @@ extern int yywrap ( void );
 #endif
 
 #ifndef YY_NO_UNPUT
-    
-    static void yyunput ( int c, char *buf_ptr  );
     
 #endif
 
@@ -745,9 +744,9 @@ YY_DECL
 		}
 
 	{
-#line 17 "./source/scanner.l"
+#line 20 "./source/scanner.l"
 
-#line 750 "./source/scanner.c"
+#line 749 "./source/scanner.c"
 
 	while ( /*CONSTCOND*/1 )		/* loops until end-of-file is reached */
 		{
@@ -816,79 +815,79 @@ do_action:	/* This label is used only to access EOF actions. */
 
 case 1:
 YY_RULE_SETUP
-#line 18 "./source/scanner.l"
+#line 21 "./source/scanner.l"
 { /*skip trailing space*/ };
 	YY_BREAK
 case 2:
 /* rule 2 can match eol */
 YY_RULE_SETUP
-#line 19 "./source/scanner.l"
+#line 22 "./source/scanner.l"
 { /*skip newline, yylineno increments*/ };
 	YY_BREAK
 case 3:
 YY_RULE_SETUP
-#line 21 "./source/scanner.l"
+#line 24 "./source/scanner.l"
 {};
 	YY_BREAK
 case 4:
 /* rule 4 can match eol */
 YY_RULE_SETUP
-#line 22 "./source/scanner.l"
+#line 25 "./source/scanner.l"
 {};
 	YY_BREAK
 case 5:
 YY_RULE_SETUP
-#line 24 "./source/scanner.l"
+#line 27 "./source/scanner.l"
 { yylval.kind = U64; return PRIM_TYPE; }
 	YY_BREAK
 case 6:
 YY_RULE_SETUP
-#line 25 "./source/scanner.l"
+#line 28 "./source/scanner.l"
 { yylval.kind = S64; return PRIM_TYPE; }
 	YY_BREAK
 case 7:
 YY_RULE_SETUP
-#line 26 "./source/scanner.l"
+#line 29 "./source/scanner.l"
 { yylval.kind = U32; return PRIM_TYPE; }
 	YY_BREAK
 case 8:
 YY_RULE_SETUP
-#line 27 "./source/scanner.l"
+#line 30 "./source/scanner.l"
 { yylval.kind = S32; return PRIM_TYPE; }
 	YY_BREAK
 case 9:
 YY_RULE_SETUP
-#line 28 "./source/scanner.l"
+#line 31 "./source/scanner.l"
 { yylval.kind = U16; return PRIM_TYPE; }
 	YY_BREAK
 case 10:
 YY_RULE_SETUP
-#line 29 "./source/scanner.l"
+#line 32 "./source/scanner.l"
 { yylval.kind = S16; return PRIM_TYPE; }
 	YY_BREAK
 case 11:
 YY_RULE_SETUP
-#line 30 "./source/scanner.l"
+#line 33 "./source/scanner.l"
 { yylval.kind = U8; return PRIM_TYPE; }
 	YY_BREAK
 case 12:
 YY_RULE_SETUP
-#line 31 "./source/scanner.l"
+#line 34 "./source/scanner.l"
 { yylval.kind = S8; return PRIM_TYPE; }
 	YY_BREAK
 case 13:
 YY_RULE_SETUP
-#line 32 "./source/scanner.l"
+#line 35 "./source/scanner.l"
 { yylval.kind = U0; return PRIM_TYPE; }
 	YY_BREAK
 case 14:
 YY_RULE_SETUP
-#line 33 "./source/scanner.l"
+#line 36 "./source/scanner.l"
 { yylval.kind = B; return PRIM_TYPE; } /*individual bit*/
 	YY_BREAK
 case 15:
 YY_RULE_SETUP
-#line 35 "./source/scanner.l"
+#line 38 "./source/scanner.l"
 {
 	/*handler keywords*/
 	if (strcmp(yytext, "return") == 0) return RETURN;
@@ -902,7 +901,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 16:
 YY_RULE_SETUP
-#line 46 "./source/scanner.l"
+#line 49 "./source/scanner.l"
 {
 	/*don't know what to do*/
 	char *end;
@@ -912,11 +911,15 @@ YY_RULE_SETUP
 		fprintf(stderr, "ucc: \033[31;1;4mscanner\033[0m: line %d: no number for %s\n", yylineno, yytext); 
 		abort();
 	} else if (errno == EINVAL) {
-		fprintf(stderr, "ucc: scanner: line %d: unsupportted base for %s\n",
+		fprintf(stderr, "ucc: "
+		"\033[31;1;4msscanner\033[0m"
+		": line %d: unsupportted base for %s\n",
 		yylineno, yytext);
 		abort();
 	} else if (errno == ERANGE) {
-		fprintf(stderr, "ucc: scanner: line %d: overflow caused by %s\n",
+		fprintf(stderr, "ucc: " 
+		"\033[31;1;4msscanner\033[0m"
+		": line %d: overflow caused by %s\n",
 				yylineno, yytext);
 		abort();
 	}
@@ -925,20 +928,24 @@ YY_RULE_SETUP
 	YY_BREAK
 case 17:
 YY_RULE_SETUP
-#line 66 "./source/scanner.l"
+#line 73 "./source/scanner.l"
 {
 	char *end;
 	errno = 0;
-	yylval.int_val = strtol(yytext, &end, 10);
-	if (end == yytext) { 
-		fprintf(stderr, "ucc: scanner: line %d: no number for %s\n", yylineno, yytext); 
+	yylval.int_val = strtol(yytext, &end, 16);
+	if (end == yytext) {
+		fprintf(stderr, "ucc: \033[31;1;4mscanner\033[0m: line %d: no number for %s\n", yylineno, yytext); 
 		abort();
 	} else if (errno == EINVAL) {
-		fprintf(stderr, "ucc: scanner: line %d: unsupportted base for %s\n",
+		fprintf(stderr, "ucc: "
+		"\033[31;1;4msscanner\033[0m"
+		": line %d: unsupportted base for %s\n",
 		yylineno, yytext);
 		abort();
 	} else if (errno == ERANGE) {
-		fprintf(stderr, "ucc: scanner: line %d: overflow caused by %s\n",
+		fprintf(stderr, "ucc: " 
+		"\033[31;1;4msscanner\033[0m"
+		": line %d: overflow caused by %s\n",
 				yylineno, yytext);
 		abort();
 	}
@@ -947,7 +954,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 18:
 YY_RULE_SETUP
-#line 85 "./source/scanner.l"
+#line 96 "./source/scanner.l"
 {
 	/*not sure if this is correct*/
 	size_t len = strlen(yytext);
@@ -955,13 +962,14 @@ YY_RULE_SETUP
 	memcpy(copy, yytext, len);
 	copy[len] = '\0';
 	char *final_str = malloc(len);
+	memset(final_str, 0, len); /*good no?*/
 	if (!final_str) abort();
 	char *res = strtok(copy, "\"");
 	while (res) {
 		strcat(final_str, res);
 		res = strtok(NULL, "\"");
 	}
-	final_str[len - 1] = '\0';
+	final_str[strlen(final_str)] = '\0';
 	yylval.str_val = strdup(final_str);
 	if (!yylval.str_val) {
 		fprintf(stderr, "ucc: scanner: line %d: could not duplicate string %s\n",
@@ -975,22 +983,22 @@ YY_RULE_SETUP
 	YY_BREAK
 case 19:
 YY_RULE_SETUP
-#line 110 "./source/scanner.l"
+#line 122 "./source/scanner.l"
 { return yytext[0]; }
 	YY_BREAK
 case 20:
 YY_RULE_SETUP
-#line 112 "./source/scanner.l"
+#line 124 "./source/scanner.l"
 {
 	fprintf(stderr, "ucc: scanner: line %d: unknown lexeme %s\n", yylineno, yytext);
 }
 	YY_BREAK
 case 21:
 YY_RULE_SETUP
-#line 116 "./source/scanner.l"
+#line 128 "./source/scanner.l"
 ECHO;
 	YY_BREAK
-#line 993 "./source/scanner.c"
+#line 1001 "./source/scanner.c"
 case YY_STATE_EOF(INITIAL):
 	yyterminate();
 
@@ -1325,47 +1333,6 @@ static int yy_get_next_buffer (void)
 }
 
 #ifndef YY_NO_UNPUT
-
-    static void yyunput (int c, char * yy_bp )
-{
-	char *yy_cp;
-    
-    yy_cp = (yy_c_buf_p);
-
-	/* undo effects of setting up yytext */
-	*yy_cp = (yy_hold_char);
-
-	if ( yy_cp < YY_CURRENT_BUFFER_LVALUE->yy_ch_buf + 2 )
-		{ /* need to shift things up to make room */
-		/* +2 for EOB chars. */
-		int number_to_move = (yy_n_chars) + 2;
-		char *dest = &YY_CURRENT_BUFFER_LVALUE->yy_ch_buf[
-					YY_CURRENT_BUFFER_LVALUE->yy_buf_size + 2];
-		char *source =
-				&YY_CURRENT_BUFFER_LVALUE->yy_ch_buf[number_to_move];
-
-		while ( source > YY_CURRENT_BUFFER_LVALUE->yy_ch_buf )
-			*--dest = *--source;
-
-		yy_cp += (int) (dest - source);
-		yy_bp += (int) (dest - source);
-		YY_CURRENT_BUFFER_LVALUE->yy_n_chars =
-			(yy_n_chars) = (int) YY_CURRENT_BUFFER_LVALUE->yy_buf_size;
-
-		if ( yy_cp < YY_CURRENT_BUFFER_LVALUE->yy_ch_buf + 2 )
-			YY_FATAL_ERROR( "flex scanner push-back overflow" );
-		}
-
-	*--yy_cp = (char) c;
-
-    if ( c == '\n' ){
-        --yylineno;
-    }
-
-	(yytext_ptr) = yy_bp;
-	(yy_hold_char) = *yy_cp;
-	(yy_c_buf_p) = yy_cp;
-}
 
 #endif
 
@@ -2007,7 +1974,7 @@ void yyfree (void * ptr )
 
 #define YYTABLES_NAME "yytables"
 
-#line 116 "./source/scanner.l"
+#line 128 "./source/scanner.l"
 
 
 /*dont know code to add after rules*/
