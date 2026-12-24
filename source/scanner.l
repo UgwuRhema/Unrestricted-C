@@ -3,6 +3,7 @@
 #include <errno.h>
 #include <string.h>
 #include <stdlib.h>
+#include "types.h"
 #include "par.h"
 %}
 
@@ -19,6 +20,17 @@ IDENT       [A-Za-z_][A-Za-z0-9_]*
 
 "//"[^\n]* {};
 "/*"([^*]|\*+[^*/])*\*+"/" {};
+
+/*primitive types*/
+"u64" { return PRIM_TYPE; }
+"s64" { return PRIM_TYPE; }
+"u32" { return PRIM_TYPE; }
+"s32" { return PRIM_TYPE; }
+"u16" { return PRIM_TYPE; }
+"s16" { return PRIM_TYPE; }
+"u8" { return PRIM_TYPE; }
+"s8" { return PRIM_TYPE; }
+"u0" { return PRIM_TYPE; }
 
 {IDENT} {
 	/*handler keywords*/
