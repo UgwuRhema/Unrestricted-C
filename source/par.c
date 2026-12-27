@@ -1406,6 +1406,6 @@ main(int argc, char *argv[])
 		return yyparse() != 0;
 	}
 	fprintf(stderr, "ucc: \033[31;1;4mfatal\033[0m: needs input file\n");
-	fprintf(stderr, "usage: ucc <filename>\n");
+	fprintf(stderr, "usage: ucc <filename>.UC\n");
 	return 144;
 }
