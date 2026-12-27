@@ -39,7 +39,12 @@ main(int argc, char *argv[])
         ERR;
     }	
 	fclose(f); /*close file immediately after reading source*/
-	printf("%s", cts); /*for now we are just printing*/
+	struct scnr_t Scnr; /*new scanner/lexical analyzer*/
+	if (creat_scnr(&Scnr, cts) != 0) {
+		__err_log("failed to initialize scanner for %s", fn);
+		free(cts);
+		ERR;
+	}
 	free(cts);
 	return 0;
 }
