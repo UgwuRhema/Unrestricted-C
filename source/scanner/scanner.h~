@@ -2,26 +2,16 @@
 #define UC_SCANNER_H
 
 #include <stddef.h>
-#include <string.h>
 
-struct scnr_t {
+typedef struct scanner {
 	const char *src; /* whole source text, owned by the caller */
 	size_t len;      /* length of src */
 	size_t pos;      /* index of the next unconsumed character */
 	int line;
 	int col;
-};
+} scanner_t;
 
-struct scnr_t *
-create_scanner(struct scnr_t *sc, const char *src)
-{
-    if (!sc) return -1;
-    if (!src || *src == '\0')
-        return -1;
-    sc->
-}
-
-/* TODO: scanner destruction */
+/* TODO: initialise a scanner from a source buffer */
 /* TODO: advance to the next character */
 /* TODO: peek at the current character */
 /* TODO: skip whitespace and comments */
