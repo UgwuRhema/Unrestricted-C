@@ -31,8 +31,7 @@ void
 dstry_psr(struct psr_t *p)
 {
 	if (!p) return;
-    if (p->curr.str_val)
-        free(p->curr.str_val);
+    if (p->curr.str_val) free(p->curr.str_val);
 	memset(&p->curr, 0, sizeof p->curr);
 	p->scnr = NULL; /*discard the scanner*/
 }

@@ -76,13 +76,15 @@ char *
 gt_conts(FILE *f)
 {
 	char *cts;
-	long sz;
+	long sz, rd;
 	if (!f) return NULL;
 	fseek(f, 0, SEEK_END);
 	sz = ftell(f);
 	fseek(f, 0, SEEK_SET);
 	cts = malloc(sz + 1);
 	if (!cts) return NULL;
-	fread(cts, 1, sz, f);
-	return cts;
+	rd = fread(cts, 1, sz, f);
+    if (rd != sz)
+        return NULL;
+    return cts;
 }
