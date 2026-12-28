@@ -2,6 +2,7 @@
 #define UC_PARSER_H
 
 #include "../scanner/scanner.h"
+#include "ast.h"
 
 struct psr_t
 {
@@ -24,6 +25,6 @@ int __cons(struct psr_t *, enum tok_kind, struct token *);
 /* TODO: parse a type name (primitive or named, plus pointer stars) */
 /* TODO: parse a compound statement */
 /* TODO: parse a statement */
-/* TODO: parse an expression */
+struct ast_expr_t *prs_expr(struct psr_t *);
 
 #endif /* UC_PARSER_H */

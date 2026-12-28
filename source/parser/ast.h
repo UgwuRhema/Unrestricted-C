@@ -2,6 +2,7 @@
 #define UC_AST_H
 
 #include <stddef.h>
+#include <stdlib.h>
 
 enum expr_type_t
 {
@@ -50,5 +51,22 @@ struct ast_expr_t
         } fnc_call_expr;
     } vrnt;
 };
+
+/*constructors: take ownership of child nodes (and the args array for calls)*/
+struct ast_expr_t *crt_num_expr(long, int);
+struct ast_expr_t *crt_str_expr(const char *, int);
+struct ast_expr_t *crt_ident_expr(const char *, int);
+struct ast_expr_t *crt_bin_expr(enum op_t,
+                               struct ast_expr_t *,
+                               struct ast_expr_t *,
+                               int);
+struct ast_expr_t *crt_u_expr(enum op2_t,
+                             struct ast_expr_t *,
+                             int);
+struct ast_expr_t *crt_fc_expr(struct ast_expr_t *,
+                              struct ast_expr_t **,
+                              size_t,
+                              int);
+void del_expr(struct ast_expr_t *);
 
 #endif /* UC_AST_H */
