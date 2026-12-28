@@ -1,4 +1,5 @@
 #include "parser.h"
+#include "ast.h"
 
 static void
 __p_err(const struct psr_t *p,
