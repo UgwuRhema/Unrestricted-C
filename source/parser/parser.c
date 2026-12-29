@@ -73,23 +73,26 @@ __cons(struct psr_t *p,
 }
 
 struct ast_expr_t *
-prs_expr(struct psr_t *p)
+prs_prim_expr(struct psr_t *p)
 {
-    size_t ac; struct ast_expr_t **av;
+    size_t ac, cap; struct ast_expr_t **av;
     struct ast_expr_t *e, *nm;
     struct token tmp_tok, tmp_tok2;
-    if (!p) return NULL;
+    if (!p) {
+        __p_err("null parser input");
+        return NULL;
+    }
     /*first let's parse number expressions*/
     if (__has_kind(p, TOK_INT_LIT)) {
         /*consume the token and advance*/
         __cons(p, TOK_INT_LIT, &tmp_tok);
-        e = crt_num_expr(p->curr.int_val, p->scnr->line);
+        e = crt_num_expr(tpm_tok.int_val, tmp_tok.line);
         return e;
     }
     /*for string literals*/
     if (__has_kind(p, TOK_STRING_LIT)) {
         __cons(p, TOK_STRING_LIT, &tmp_tok);
-        e = crt_str_expr(p->curr.str_val, p->scnr->line);
+        e = crt_str_expr(tmp_tok.str_val, p->scnr->line);
         free(tmp_tok.str_val);
         return e;
     }
@@ -100,20 +103,39 @@ prs_expr(struct psr_t *p)
             __cons(p, '(', &tmp_tok2);
             /*this is a function call*/
             /*first eval the function name*/
-            nm = prs_expr(p);
-            av = (struct ast_expr_t **)malloc(sizeof(struct ast_expr_t *));
-            ac = 0;
-            if (!av){
-                free(tmp_tok.str_val);
-                return NULL;
+            nm = crt_ident_expr(tmp_tok.str_val, tmp_tok.line);
+            av = NULL; ac = 0, cap = 0;
+            if (!__has_kind(p, ')')) {
+                do {
+                    if (ac == cap) {
+                        cap = cap ? cap*2 : 4;
+                        /*allocate the new args*/
+                        av = realloc(av, cap * sizeof *av);
+                        if (!av) {
+                            __p_err("function args realloc failed");
+                            return NULL;
+                        }
+                        av[ac++] = prs_expr(p); /*parse each expression*/
+                    } /*this while down there skips the commas*/
+                } while(__has_kind(p, ',') && (__cons(p, ',', NULL), 1));
             }
-            e = crt_fc_expr(nm, av, ac, p->scnr->line);
+            __cons(p, ')', NULL);
+            e = crt_fc_expr(nm, av, tmp_tok2.line);
             return e;
         }
-        e = crt_ident_expr(p->curr.str_val, p->scnr->line);
+        /*just identifiers*/
+        e = crt_ident_expr(tmp_tok.str_val, tmp_tok.line);
         free(tmp_tok.str_val);
         return e;
     }
+    /*we parse binary expressions here*/
     __p_err(p, "unknown/undefined expression");
     return NULL;
+}
+
+
+struct ast_expr_t *
+psr_unary_expr(struct psr_t *p)
+{
+    if (!p) return NULL;
 }
