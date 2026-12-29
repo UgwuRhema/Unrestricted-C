@@ -75,24 +75,41 @@ __cons(struct psr_t *p,
 struct ast_expr_t *
 prs_expr(struct psr_t *p)
 {
-    struct ast_expr_t *e;
-    struct token tmp_tok;
+    size_t ac; struct ast_expr_t **av;
+    struct ast_expr_t *e, *nm;
+    struct token tmp_tok, tmp_tok2;
     if (!p) return NULL;
     /*first let's parse number expressions*/
     if (__has_kind(p, TOK_INT_LIT)) {
+        /*consume the token and advance*/
         __cons(p, TOK_INT_LIT, &tmp_tok);
         e = crt_num_expr(p->curr.int_val, p->scnr->line);
         return e;
     }
+    /*for string literals*/
     if (__has_kind(p, TOK_STRING_LIT)) {
         __cons(p, TOK_STRING_LIT, &tmp_tok);
         e = crt_str_expr(p->curr.str_val, p->scnr->line);
         free(tmp_tok.str_val);
         return e;
     }
+    /*function calls and identifiers*/
     if (__has_kind(p, TOK_IDENT)) {
         __cons(p, TOK_IDENT, &tmp_tok);
-        if (p->curr.)
+        if (__has_kind(p, '(')) {
+            __cons(p, '(', &tmp_tok2);
+            /*this is a function call*/
+            /*first eval the function name*/
+            nm = prs_expr(p);
+            av = (struct ast_expr_t **)malloc(sizeof(struct ast_expr_t *));
+            ac = 0;
+            if (!av){
+                free(tmp_tok.str_val);
+                return NULL;
+            }
+            e = crt_fc_expr(nm, av, ac, p->scnr->line);
+            return e;
+        }
         e = crt_ident_expr(p->curr.str_val, p->scnr->line);
         free(tmp_tok.str_val);
         return e;
