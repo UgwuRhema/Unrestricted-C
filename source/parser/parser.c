@@ -72,3 +72,31 @@ __cons(struct psr_t *p,
     return 0;
 }
 
+struct ast_expr_t *
+prs_expr(struct psr_t *p)
+{
+    struct ast_expr_t *e;
+    struct token tmp_tok;
+    if (!p) return NULL;
+    /*first let's parse number expressions*/
+    if (__has_kind(p, TOK_INT_LIT)) {
+        __cons(p, TOK_INT_LIT, &tmp_tok);
+        e = crt_num_expr(p->curr.int_val, p->scnr->line);
+        return e;
+    }
+    if (__has_kind(p, TOK_STRING_LIT)) {
+        __cons(p, TOK_STRING_LIT, &tmp_tok);
+        e = crt_str_expr(p->curr.str_val, p->scnr->line);
+        free(tmp_tok.str_val);
+        return e;
+    }
+    if (__has_kind(p, TOK_IDENT)) {
+        __cons(p, TOK_IDENT, &tmp_tok);
+        if (p->curr.)
+        e = crt_ident_expr(p->curr.str_val, p->scnr->line);
+        free(tmp_tok.str_val);
+        return e;
+    }
+    __p_err(p, "unknown/undefined expression");
+    return NULL;
+}
