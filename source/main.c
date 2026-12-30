@@ -16,13 +16,13 @@ main(int argc, char *argv[])
 	if (argc < 2)
 	{
 		__err_log("no input files found");
-		fprintf(stderr, "usage: ucc <filename.uc>\n");
+		fprintf(stderr, "usage: ucc <filename.urc>\n");
 		ERR;
 	}
 	fn = argv[1];
     if (!val_uc(fn))
     {
-        __err_log("file '%s' is not in UC format", fn);
+        __err_log("file '%s' is not in URC format", fn);
         ERR;
     }
 	f = fopen(fn, "r");
@@ -45,6 +45,8 @@ main(int argc, char *argv[])
 		free(cts);
 		ERR;
 	}
+	/*cleanup the scanner*/
+	dstry_scnr(&Scnr);
 	free(cts);
 	return 0;
 }
@@ -56,8 +58,8 @@ val_uc(const char *s)
     if (!s) return 0;
     sz = strlen(s);
     if (sz < (size_t)3) return 0;
-    return (strcmp(s + sz - 3, ".uc") == 0
-            || strcmp(s + sz - 3, ".UC") == 0);
+    return (strcmp(s + sz - 3, ".URC") == 0
+            || strcmp(s + sz - 3, ".urc") == 0);
 }
 
 void
