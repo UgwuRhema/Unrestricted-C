@@ -135,7 +135,7 @@ prs_prim_expr(struct psr_t *p)
 
 
 struct ast_expr_t *
-psr_unary_expr(struct psr_t *p)
+prs_unary_expr(struct psr_t *p)
 {
     struct token tok; enum op2_t op;
     struct ast_expr_t *e;
@@ -239,16 +239,52 @@ __mtch_bin_op(struct psr_t *p, enum op_t *op)
                 *op = ASSIGN;
                 break;
             }
-            case ''
+            case '!': {
+                if (!__has_kind(p,'=')) {
+                    __p_err(p, "the '!' can't be used as is, can only be paired with '='");
+                    return 0;
+                    //abort(); /*kinda uncalled for*/
+                }
+                *op = NE;
+                break;
+            }
+            case '&': {
+                if (__has_kind(p,'&')) {
+                    __cons(p,'&',NULL);
+                    *op = LAND;
+                    break;
+                }
+                /*prolly just a binary AND then*/
+                *op = BAND;
+                break;
+            }
+            case '|': {
+                if (__has_kind(p,'|')) {
+                    __cons(p,'|',NULL);
+                    *op = LOR;
+                    break;
+                } /*normal bitwise OR*/
+                *op = BOR;
+                break;
+            }
+            case '^': *op = BXOR; break;
+            default:
+                __p_err(p, "unknow binary operator %c", def);
+                abort();
         }
+        return 1;
     }
-    return 1; /*true*/
+    return 0; /*true*/
 }
 
 struct ast_expr_t *
-psr_bin_expr(struct psr_t *p)
+prs_bin_expr(struct psr_t *p)
 {
     struct ast_expr_t *left = prs_unary_expr(p);
     enum op_t op;
     if (!p) return NULL;
+    while (__mtch_bin_op(p, &op)) {
+        left = crt_bin_expr(op, left, prs_unary_expr(p), p->curr.line);
+    }
+    return left;
 }

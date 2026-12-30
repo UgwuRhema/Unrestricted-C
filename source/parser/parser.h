@@ -27,5 +27,6 @@ int __cons(struct psr_t *, enum tok_kind, struct token *);
 /* TODO: parse a statement */
 struct ast_expr_t *prs_prim_expr(struct psr_t *);
 struct ast_expr_t *prs_unary_expr(struct psr_t *);
+struct ast_expr_t *prs_bin_expr(struct psr_t *);
 
 #endif /* UC_PARSER_H */
