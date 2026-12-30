@@ -158,12 +158,97 @@ psr_unary_expr(struct psr_t *p)
         else if (tok.kind == '+') /*still feel like it shouldn't be here but
         it's in the enum*/
             op = POS;
-        else {
+        else { /* i think this is an unneeded check*/
             __p_err(p, "unknow unary operator");
             abort();
         }
         e = crt_u_expr(op, prs_prim_expr(p), tok.line); 
         return e;
     }
-    return NULL;
+    return prs_prim_expr(p);
+}
+
+static int
+__mtch_bin_op(struct psr_t *p, enum op_t *op)
+{
+    struct token tok, min_tok; int def;
+    if (!p || !op) return 0; /*false*/ 
+    /*for arithmetic*/
+    if (__has_kind(p,'+') || __has_kind(p,'-')
+    || __has_kind(p, '*') || __has_kind(p, '/')
+    || __has_kind(p,'%')  || __has_kind(p, '<')
+    || __has_kind(p, '>') || __has_kind(p,'&')
+    || __has_kind(p,'=')  || __has_kind(p,'!')
+    || __has_kind(p,'^')  || __has_kind(p,'|')) {
+        __cons(p, p->curr.kind, &tok);
+        def = tok.kind;
+        switch (def)
+        {
+            /*one char operators*/
+            case '+': *op = ADD; break;
+            case '-': *op = SUB; break;
+            case '*': *op = MUL; break;
+            case '/': *op = DIV; break;
+            case '%': *op = MOD; break;
+            /*possible dounle char operators*/
+            case '<': {
+                if (__has_kind(p,'<') ||
+                    __has_kind(p,'=')) {
+                    /*it is one of those two*/
+                    __cons(p, tok.kind, &min_tok);
+                    /*now for less than or equal*/
+                    if (min_tok.kind == '=') {
+                        *op = LE;
+                        break;
+                        /*left shifts below*/
+                    } else if (min_tok.kind == '<') {
+                        *op = SHL;
+                        break;
+                    }
+                } else {
+                    *op = LT;
+                    break;
+                }
+            }
+            case '>': {
+                if (__has_kind(p,'>') ||
+                    __has_kind(p,'=')) {
+                    /*for greater than or eq*/
+                    __cons(p, tok.kind, &min_tok);
+                    if (min_tok.kind == '=') {
+                        *op = GE;
+                        break;
+                        /*right shifts below*/
+                    } else if (min_tok.kind == '>') {
+                        *op = SHR;
+                        break;
+                    }
+                } else {
+                    *op = GT;
+                    break;
+                }
+            }
+            case '=': {
+                /*for exclusive equal*/
+                if (__has_kind(p, '=')) {
+                    /*consume and advance*/
+                    __cons(p, '=', NULL);
+                    *op = EQ;
+                    break;
+                }
+                *op = ASSIGN;
+                break;
+            }
+            case ''
+        }
+    }
+    return 1; /*true*/
+}
+
+struct ast_expr_t *
+psr_bin_expr(struct psr_t *p)
+{
+    struct ast_expr_t *left = prs_unary_expr(p);
+    enum op_t op;
+    if (!p) return NULL;
 }

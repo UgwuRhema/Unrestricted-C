@@ -1,4 +1,4 @@
-CC ?= $(shell command -v cc || command -v gcc || command -v clang)
+CC = $(shell command -v clang || command -v cc || command -v gcc)
 CFLAGS += -g -Wall -Wextra -O2 -march=native
 
 SRC := ./source/main.c ./source/parser/ast.c ./source/parser/parser.c ./source/scanner/scanner.c
