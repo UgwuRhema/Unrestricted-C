@@ -79,14 +79,14 @@ prs_prim_expr(struct psr_t *p)
     struct ast_expr_t *e, *nm;
     struct token tmp_tok, tmp_tok2;
     if (!p) {
-        __p_err("null parser input");
+        __p_err(p, "null parser input");
         return NULL;
     }
     /*first let's parse number expressions*/
     if (__has_kind(p, TOK_INT_LIT)) {
         /*consume the token and advance*/
         __cons(p, TOK_INT_LIT, &tmp_tok);
-        e = crt_num_expr(tpm_tok.int_val, tmp_tok.line);
+        e = crt_num_expr(tmp_tok.int_val, tmp_tok.line);
         return e;
     }
     /*for string literals*/
@@ -112,15 +112,15 @@ prs_prim_expr(struct psr_t *p)
                         /*allocate the new args*/
                         av = realloc(av, cap * sizeof *av);
                         if (!av) {
-                            __p_err("function args realloc failed");
+                            __p_err(p, "function args realloc failed");
                             return NULL;
                         }
-                        av[ac++] = prs_expr(p); /*parse each expression*/
+                        av[ac++] = prs_prim_expr(p); /*parse each expression*/
                     } /*this while down there skips the commas*/
                 } while(__has_kind(p, ',') && (__cons(p, ',', NULL), 1));
             }
             __cons(p, ')', NULL);
-            e = crt_fc_expr(nm, av, tmp_tok2.line);
+            e = crt_fc_expr(nm, av, ac, tmp_tok2.line);
             return e;
         }
         /*just identifiers*/
@@ -137,5 +137,33 @@ prs_prim_expr(struct psr_t *p)
 struct ast_expr_t *
 psr_unary_expr(struct psr_t *p)
 {
+    struct token tok; enum op2_t op;
+    struct ast_expr_t *e;
     if (!p) return NULL;
+    if (__has_kind(p,'-') || __has_kind(p,'*') || 
+        __has_kind(p,'~') || __has_kind(p,'&') ||
+        __has_kind(p,'!') || __has_kind(p,'+')) {
+        /*is '+' really even necessary being there*/
+        __cons(p, p->curr.kind, &tok);
+        if (tok.kind == '-')
+            op = NEG;
+        else if (tok.kind == '*')
+            op = DEREF;
+        else if (tok.kind == '&')
+            op = ADDR;
+        else if (tok.kind == '!')
+            op = LNOT;
+        else if (tok.kind == '~')
+            op = BNOT;
+        else if (tok.kind == '+') /*still feel like it shouldn't be here but
+        it's in the enum*/
+            op = POS;
+        else {
+            __p_err(p, "unknow unary operator");
+            abort();
+        }
+        e = crt_u_expr(op, prs_prim_expr(p), tok.line); 
+        return e;
+    }
+    return NULL;
 }
