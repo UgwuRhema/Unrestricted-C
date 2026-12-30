@@ -24,6 +24,9 @@ creat_psr(struct psr_t *p,
 	if (!p || !s) return -1;
 	p->scnr = s;
 	p->curr = next_token(s);
+	p->pend_op = ADD;
+	p->pend_line = 0;
+	p->has_pend = 0;
 	return 0;
 }
 
@@ -33,6 +36,7 @@ dstry_psr(struct psr_t *p)
 	if (!p) return;
     if (p->curr.str_val) free(p->curr.str_val);
 	memset(&p->curr, 0, sizeof p->curr);
+	p->has_pend = 0;
 	p->scnr = NULL; /*discard the scanner*/
 }
 
@@ -92,7 +96,7 @@ prs_prim_expr(struct psr_t *p)
     /*for string literals*/
     if (__has_kind(p, TOK_STRING_LIT)) {
         __cons(p, TOK_STRING_LIT, &tmp_tok);
-        e = crt_str_expr(tmp_tok.str_val, p->scnr->line);
+        e = crt_str_expr(tmp_tok.str_val, tmp_tok.line);
         free(tmp_tok.str_val);
         return e;
     }
@@ -104,6 +108,7 @@ prs_prim_expr(struct psr_t *p)
             /*this is a function call*/
             /*first eval the function name*/
             nm = crt_ident_expr(tmp_tok.str_val, tmp_tok.line);
+            free(tmp_tok.str_val); /*crt_* strdup'd its own copy*/
             av = NULL; ac = 0, cap = 0;
             if (!__has_kind(p, ')')) {
                 do {
@@ -115,8 +120,8 @@ prs_prim_expr(struct psr_t *p)
                             __p_err(p, "function args realloc failed");
                             return NULL;
                         }
-                        av[ac++] = prs_prim_expr(p); /*parse each expression*/
-                    } /*this while down there skips the commas*/
+                    }
+                    av[ac++] = prs_bin_expr(p); /*parse each full expression*/
                 } while(__has_kind(p, ',') && (__cons(p, ',', NULL), 1));
             }
             __cons(p, ')', NULL);
@@ -162,129 +167,136 @@ prs_unary_expr(struct psr_t *p)
             __p_err(p, "unknow unary operator");
             abort();
         }
-        e = crt_u_expr(op, prs_prim_expr(p), tok.line); 
+        e = crt_u_expr(op, prs_unary_expr(p), tok.line);
         return e;
     }
     return prs_prim_expr(p);
 }
 
+/* operator
+ * precedence, loosest first, higher binds tighter*/
 static int
-__mtch_bin_op(struct psr_t *p, enum op_t *op)
+__op_prec(enum op_t op)
 {
-    struct token tok, min_tok; int def;
-    if (!p || !op) return 0; /*false*/ 
-    /*for arithmetic*/
-    if (__has_kind(p,'+') || __has_kind(p,'-')
-    || __has_kind(p, '*') || __has_kind(p, '/')
-    || __has_kind(p,'%')  || __has_kind(p, '<')
-    || __has_kind(p, '>') || __has_kind(p,'&')
-    || __has_kind(p,'=')  || __has_kind(p,'!')
-    || __has_kind(p,'^')  || __has_kind(p,'|')) {
-        __cons(p, p->curr.kind, &tok);
-        def = tok.kind;
-        switch (def)
-        {
-            /*one char operators*/
-            case '+': *op = ADD; break;
-            case '-': *op = SUB; break;
-            case '*': *op = MUL; break;
-            case '/': *op = DIV; break;
-            case '%': *op = MOD; break;
-            /*possible dounle char operators*/
-            case '<': {
-                if (__has_kind(p,'<') ||
-                    __has_kind(p,'=')) {
-                    /*it is one of those two*/
-                    __cons(p, tok.kind, &min_tok);
-                    /*now for less than or equal*/
-                    if (min_tok.kind == '=') {
-                        *op = LE;
-                        break;
-                        /*left shifts below*/
-                    } else if (min_tok.kind == '<') {
-                        *op = SHL;
-                        break;
-                    }
-                } else {
-                    *op = LT;
-                    break;
-                }
-            }
-            case '>': {
-                if (__has_kind(p,'>') ||
-                    __has_kind(p,'=')) {
-                    /*for greater than or eq*/
-                    __cons(p, tok.kind, &min_tok);
-                    if (min_tok.kind == '=') {
-                        *op = GE;
-                        break;
-                        /*right shifts below*/
-                    } else if (min_tok.kind == '>') {
-                        *op = SHR;
-                        break;
-                    }
-                } else {
-                    *op = GT;
-                    break;
-                }
-            }
-            case '=': {
-                /*for exclusive equal*/
-                if (__has_kind(p, '=')) {
-                    /*consume and advance*/
-                    __cons(p, '=', NULL);
-                    *op = EQ;
-                    break;
-                }
-                *op = ASSIGN;
-                break;
-            }
-            case '!': {
-                if (!__has_kind(p,'=')) {
-                    __p_err(p, "the '!' can't be used as is, can only be paired with '='");
-                    return 0;
-                    //abort(); /*kinda uncalled for*/
-                }
-                *op = NE;
-                break;
-            }
-            case '&': {
-                if (__has_kind(p,'&')) {
-                    __cons(p,'&',NULL);
-                    *op = LAND;
-                    break;
-                }
-                /*prolly just a binary AND then*/
-                *op = BAND;
-                break;
-            }
-            case '|': {
-                if (__has_kind(p,'|')) {
-                    __cons(p,'|',NULL);
-                    *op = LOR;
-                    break;
-                } /*normal bitwise OR*/
-                *op = BOR;
-                break;
-            }
-            case '^': *op = BXOR; break;
-            default:
-                __p_err(p, "unknow binary operator %c", def);
-                abort();
-        }
+    switch (op) {
+    case ASSIGN: return 1;
+    case LOR:    return 2;
+    case LAND:   return 3;
+    case BOR:    return 4;
+    case BXOR:   return 5;
+    case BAND:   return 6;
+    case EQ:     return 7;
+    case NE:     return 7;
+    case LT:     return 8;
+    case GT:     return 8;
+    case LE:     return 8;
+    case GE:     return 8;
+    case SHL:    return 9;
+    case SHR:    return 9;
+    case ADD:    return 10;
+    case SUB:    return 10;
+    case MUL:    return 11;
+    case DIV:    return 11;
+    case MOD:    return 11;
+    }
+    return 0;
+}
+
+static int
+__mtch_bin_op(struct psr_t *p, enum op_t *op, int *line)
+{
+    struct token tok;
+    if (!p || !op || !line) return 0; /*false*/
+    if (p->has_pend) {
+        *op = p->pend_op;
+        *line = p->pend_line;
         return 1;
     }
-    return 0; /*true*/
+    switch ((int)p->curr.kind) { /*punctuation kinds are the char itself*/
+    case '+': *op = ADD; break;
+    case '-': *op = SUB; break;
+    case '*': *op = MUL; break;
+    case '/': *op = DIV; break;
+    case '%': *op = MOD; break;
+    case '^': *op = BXOR; break;
+    case '<':
+        __cons(p, '<', &tok);
+        *line = tok.line;
+        if (__has_kind(p, '<')) { __cons(p, '<', NULL); *op = SHL; }
+        else if (__has_kind(p, '=')) { __cons(p, '=', NULL); *op = LE; }
+        else *op = LT;
+        p->pend_op = *op; p->pend_line = *line; p->has_pend = 1;
+        return 1;
+    case '>':
+        __cons(p, '>', &tok);
+        *line = tok.line;
+        if (__has_kind(p, '>')) { __cons(p, '>', NULL); *op = SHR; }
+        else if (__has_kind(p, '=')) { __cons(p, '=', NULL); *op = GE; }
+        else *op = GT;
+        p->pend_op = *op; p->pend_line = *line; p->has_pend = 1;
+        return 1;
+    case '=':
+        __cons(p, '=', &tok);
+        *line = tok.line;
+        if (__has_kind(p, '=')) { __cons(p, '=', NULL); *op = EQ; }
+        else *op = ASSIGN;
+        p->pend_op = *op; p->pend_line = *line; p->has_pend = 1;
+        return 1;
+    case '!':
+        __cons(p, '!', &tok);
+        *line = tok.line;
+        if (!__has_kind(p, '=')) {
+            __p_err(p, "the '!' can't be used as is, can only be paired with '='");
+            return 0; /*__p_err aborts*/
+        }
+        __cons(p, '=', NULL);
+        *op = NE;
+        p->pend_op = *op; p->pend_line = *line; p->has_pend = 1;
+        return 1;
+    case '&':
+        __cons(p, '&', &tok);
+        *line = tok.line;
+        if (__has_kind(p, '&')) { __cons(p, '&', NULL); *op = LAND; }
+        else *op = BAND;
+        p->pend_op = *op; p->pend_line = *line; p->has_pend = 1;
+        return 1;
+    case '|':
+        __cons(p, '|', &tok);
+        *line = tok.line;
+        if (__has_kind(p, '|')) { __cons(p, '|', NULL); *op = LOR; }
+        else *op = BOR;
+        p->pend_op = *op; p->pend_line = *line; p->has_pend = 1;
+        return 1;
+    default:
+        return 0;
+    }
+    __cons(p, p->curr.kind, &tok);
+    *line = tok.line;
+    p->pend_op = *op; p->pend_line = *line; p->has_pend = 1;
+    return 1;
+}
+
+static struct ast_expr_t *
+__prs_bp(struct psr_t *p, int min_prec)
+{
+    struct ast_expr_t *left;
+    enum op_t op;
+    int line, prec, next_min;
+    if (!p) return NULL;
+    left = prs_unary_expr(p);
+    while (__mtch_bin_op(p, &op, &line)) {
+        prec = __op_prec(op);
+        if (prec < min_prec) break;
+        p->has_pend = 0; /*accept, op tokens already consumed*/
+        next_min = (op == ASSIGN) ? prec : prec + 1;
+        left = crt_bin_expr(op, left, __prs_bp(p, next_min), line);
+    }
+    return left;
 }
 
 struct ast_expr_t *
 prs_bin_expr(struct psr_t *p)
 {
-    struct ast_expr_t *left = prs_unary_expr(p);
-    enum op_t op;
     if (!p) return NULL;
-    while (__mtch_bin_op(p, &op)) {
-        left = crt_bin_expr(op, left, prs_unary_expr(p), p->curr.line);
-    }
-    return left;
+    return __prs_bp(p, 1);
 }
